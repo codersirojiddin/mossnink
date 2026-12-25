@@ -1,0 +1,113 @@
+{{define "studio"}}
+<section class="studio wrap">
+ <div id="locked" class="narrow empty">
+  <img src="/static/sprig.svg" width="52" alt="">
+  <h1>Dashboard</h1><p>Sign in with your owner account to manage posts and see your readership.</p>
+  <button class="btn" data-login>Sign in</button>
+  <form id="claim" hidden method="post">
+   <label>Local editor password<input required name="code" type="password" maxlength="72" autocomplete="off"></label>
+   <small>Use the password in <strong>.local/owner.txt</strong> on this computer. You’ll only need it once.</small>
+   <span role="alert" class="status" hidden></span>
+   <button type="submit" class="btn">Make this account the owner</button>
+  </form>
+ </div>
+ <div id="dashboard" hidden>
+  <div class="section-head">
+   <h1>Dashboard</h1>
+   <div class="tools">
+    <button class="plain" id="customize" aria-label="Personalize blog" title="Personalize blog">{{template "icon" "sliders-horizontal"}}<span>Personalize</span></button>
+    <button class="btn" id="new">{{template "icon" "plus"}}New post</button>
+   </div>
+  </div>
+  <section class="analytics" aria-label="Blog analytics">
+   <dl class="totals">
+    <div><dt>{{template "icon" "eye"}}Total views</dt><dd id="total-views">—</dd></div>
+    <div><dt>{{template "icon" "user-circle"}}Registered users</dt><dd id="total-users">—</dd></div>
+    <div><dt>{{template "icon" "file-text"}}Published posts</dt><dd id="total-posts">—</dd></div>
+    <div><dt>{{template "icon" "bookmark-simple"}}Bookmarks</dt><dd id="total-saves">—</dd></div>
+   </dl>
+   <div class="trends">
+    <div class="chart-bar">
+     <div class="metric" role="group" aria-label="Chart metric">
+      <button id="show-views" aria-pressed="true">Post views</button>
+      <button id="show-users" aria-pressed="false">New users</button>
+     </div>
+     <div class="chart-filters">
+      <select id="which-post" aria-label="View counts by post"><option value="">All posts</option></select>
+      <select id="range" aria-label="Time range">
+       <option value="1">Last 24 hours</option>
+       <option value="7" selected>Last 7 days</option>
+       <option value="30">Last 30 days</option>
+       <option value="90">Last 90 days</option>
+      </select>
+     </div>
+    </div>
+    <div class="period"><strong id="period-total">—</strong><span id="period-unit">views this period</span></div>
+    <div class="plot" hidden>
+     <svg id="trend" role="img" aria-label="Activity chart"></svg>
+     <div class="inspection" hidden></div>
+    </div>
+    <div class="chart-foot">
+     <span id="sync">Loading analytics…</span>
+     <details id="series-table" hidden><summary>View data</summary>
+      <div><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col" id="series-column">Views</th></tr></thead><tbody></tbody></table></div>
+     </details>
+    </div>
+   </div>
+  </section>
+  <div class="post-heading"><h2>Your posts</h2><select id="post-order" aria-label="Sort posts"><option value="date">Newest first</option><option value="views">Most viewed</option><option value="saves">Most saved</option><option value="drafts">Drafts first</option></select></div>
+  <div class="manage"></div>
+ </div>
+ <form id="profile" hidden>
+  <div class="edit-head">
+   <button type="button" class="plain" id="profile-cancel">{{template "icon" "arrow-left"}}Dashboard</button>
+   <button type="submit" class="btn">Save changes</button>
+  </div>
+  <div class="edit-fields">
+   <h2>Personalize your blog</h2>
+   <label>Blog title<input name="Title" value="{{.Site.Title}}" maxlength="32" required></label>
+   <label>Display name<input name="Author" value="{{.Site.Author}}" maxlength="32" required></label>
+   <label>Homepage introduction<textarea name="Intro" maxlength="180" rows="2" required>{{.Site.Intro}}</textarea></label>
+   <label>About page<textarea name="About" maxlength="16000" rows="12" required>{{.Site.About}}</textarea></label>
+   <small>Use Markdown for headings, links, and emphasis on your About page.</small>
+  </div>
+ </form>
+ <form id="editor" hidden>
+  <div class="edit-head">
+   <button type="button" class="plain" id="cancel-edit">{{template "icon" "arrow-left"}}Dashboard</button>
+   <div><button type="button" class="btn outline" id="draft">Save draft</button><button type="submit" class="btn">Publish</button></div>
+  </div>
+  <div class="edit-fields">
+   <input name="Title" aria-label="Post title" placeholder="Post title" maxlength="150" required>
+   <label>Topic<input name="Topic" list="known-topics" placeholder="Journal" maxlength="32"></label>
+   <datalist id="known-topics"></datalist>
+   <label>Short description (optional)<textarea name="Summary" maxlength="320" placeholder="A sentence or two for the post listing." rows="2"></textarea></label>
+   <div class="cover-controls">
+    <button type="button" class="plain" id="choose-cover">{{template "icon" "image"}}<span>Add cover image</span></button>
+    <button type="button" class="plain" id="clear-cover" hidden>Remove cover</button>
+    <input type="file" id="pick" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+   </div>
+   <div class="cover-preview" hidden>
+    <img alt="Cover preview">
+    <label>Image description<input name="Alt" maxlength="250" placeholder="Describe the cover for screen readers"></label>
+   </div>
+   <div class="writing">
+    <div class="toolbar">
+    <button type="button" class="round" title="Bold" aria-label="Bold" data-format="bold">{{template "icon" "text-b"}}</button>
+    <button type="button" class="round" title="Italic" aria-label="Italic" data-format="italic">{{template "icon" "text-italic"}}</button>
+    <button type="button" class="round" title="Heading" aria-label="Heading" data-format="heading">{{template "icon" "text-h-two"}}</button>
+    <button type="button" class="round" title="Quote" aria-label="Quote" data-format="quote">{{template "icon" "quotes"}}</button>
+    <button type="button" class="round" title="Link" aria-label="Link" data-format="link">{{template "icon" "link"}}</button>
+    <button type="button" class="round" title="Insert image" aria-label="Insert image" id="inline">{{template "icon" "image-square"}}</button>
+    <button type="button" class="plain" id="preview">Preview</button>
+    </div>
+    <textarea name="Body" aria-label="Post body" rows="14" placeholder="Start writing…"></textarea>
+    <div class="prose" id="preview-body" hidden></div>
+   </div>
+   <small>Markdown supported · JPEG, PNG, WebP or GIF up to 8 MB</small>
+   <p class="status" role="alert" hidden></p>
+   <button type="button" class="plain" id="delete" hidden>{{template "icon" "trash"}}Delete post</button>
+  </div>
+ </form>
+</section>
+{{end}}

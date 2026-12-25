@@ -1,0 +1,87 @@
+{{define "bookmark"}}<button class="bookmark round" data-slug="{{.Slug}}" aria-label="Save post" title="Save post" aria-pressed="false">{{template "icon" "bookmark-simple"}}{{template "icon" "bookmark-simple-fill"}}</button>{{end}}
+{{define "metadata"}}<div class="meta"><span class="tag {{.Shade}}">{{.Topic}}</span><time datetime="{{.ISO}}">{{.Day}}</time><span class="dot">·</span><span>{{.Minutes}} min read</span></div>{{end}}
+
+{{define "collection"}}
+<section class="wrap collection {{.Kind}}">
+ <div class="section-head">
+  {{if eq .Kind "home"}}<h2>Latest posts<img width="32" height="32" src="/static/sprig.svg" alt=""></h2>{{else}}<h1>{{.Title}}</h1>{{end}}
+  {{if .Posts}}
+  <div class="tools">
+   <div class="pop">
+    <button class="topics" aria-expanded="false">{{template "icon" "sliders-horizontal"}} <span>All topics</span> {{template "icon" "caret-down"}}</button>
+    <div class="dropdown topics-list" hidden>
+     <button data-filter="" aria-pressed="true">All topics {{template "icon" "check"}}</button>
+     {{range .Topics}}<button data-filter="{{.}}" aria-pressed="false">{{.}} {{template "icon" "check"}}</button>{{end}}
+    </div>
+   </div>
+   {{if ne .Kind "archive"}}
+   <div class="switch">
+    <button class="round" data-mode="grid" aria-label="Grid view" title="Grid view" aria-pressed="true">{{template "icon" "squares-four-fill"}}</button>
+    <button class="round" data-mode="rows" aria-label="List view" title="List view" aria-pressed="false">{{template "icon" "list"}}</button>
+   </div>
+   {{end}}
+  </div>
+  {{end}}
+ </div>
+ {{if eq .Kind "archive"}}
+ <div class="archive-list">
+ {{$year:=""}}
+ {{range .Posts}}
+  {{if ne $year .Year}}<h2>{{.Year}}</h2>{{$year = .Year}}{{end}}
+  <article data-topic="{{.Topic}}" data-post="{{.Slug}}">
+   <time datetime="{{.ISO}}">{{.Day}}</time>
+   <h3><a href="/posts/{{.Slug}}">{{.Title}}</a></h3>
+   <span class="tag {{.Shade}}">{{.Topic}}</span>
+   {{template "bookmark" .}}
+  </article>
+ {{end}}
+ </div>
+ {{else}}
+ <div class="posts" data-mode="grid" {{if eq .Kind "saved"}}hidden{{end}}>
+ {{range .Posts}}
+  <article class="card {{if not .Cover}}no-photo{{end}}" data-topic="{{.Topic}}" data-post="{{.Slug}}">
+   {{if .Cover}}
+    <div class="cover"><img src="{{.Thumb}}" alt="{{.Alt}}" width="800" height="450" loading="lazy"></div>
+   {{end}}
+   <div class="card-info">
+    {{template "metadata" .}}
+    <h3><a href="/posts/{{.Slug}}">{{.Title}}</a></h3>
+    <p>{{.Summary}}</p>
+    {{if not .Cover}}<span class="read-more">Read post {{template "icon" "arrow-right"}}</span>{{end}}
+   </div>
+   {{template "bookmark" .}}
+  </article>
+ {{end}}
+ </div>
+ {{end}}
+ <div class="empty" id="no-posts" {{if .Posts}}hidden{{end}}>
+  {{if eq .Kind "saved"}}<h2>Your reading list is empty</h2><p>Tap the bookmark on a post to save it for later.</p><a class="text-link" href="/">Explore posts {{template "icon" "arrow-right"}}</a>
+  {{else}}<h2>No posts yet</h2><p>Come back soon for the first entry.</p><a class="btn owner" href="/studio" hidden>Write a post</a>{{end}}
+ </div>
+ {{if and (eq .Kind "home") .Posts}}<div class="more"><a class="btn outline" href="/archive">View archive {{template "icon" "arrow-right"}}</a></div>{{end}}
+</section>
+{{end}}
+
+{{define "article"}}
+<div id="progress"></div>
+<article class="reader rise">
+ <div class="narrow">
+  <div class="reader-tools"><a href="/" class="plain">{{template "icon" "arrow-left"}} All posts</a>
+   <div>
+    <a class="plain owner" href="/studio?edit={{.Post.Slug}}" hidden>{{template "icon" "pencil-simple"}}Edit</a>
+    <button aria-label="Copy link" title="Copy link" class="round" id="copy">{{template "icon" "link"}}</button>
+    {{template "bookmark" .Post}}
+   </div>
+  </div>
+  {{template "metadata" .Post}}
+  <h1>{{.Post.Title}}</h1>
+  <p class="byline">By {{.Site.Author}}</p>
+ </div>
+ {{with .Post}}{{if .Cover}}<img class="reader-cover" src="{{.Cover}}" alt="{{.Alt}}">{{end}}{{end}}
+ <div class="narrow">
+  <div class="prose">{{.Body}}</div>
+  <img src="/static/sprig.svg" width="38" height="38" class="endmark" alt="">
+  <a class="text-link" href="/archive">More from the archive {{template "icon" "arrow-right"}}</a>
+ </div>
+</article>
+{{end}}

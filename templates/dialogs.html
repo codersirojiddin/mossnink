@@ -1,0 +1,29 @@
+{{define "dialogs"}}
+<dialog id="search" aria-labelledby="search-title">
+ <div class="dialog-head"><h2 id="search-title">Search posts</h2><button class="round" aria-label="Close" data-close>{{template "icon" "x"}}</button></div>
+ <label class="input-row">{{template "icon" "magnifying-glass"}}<input type="search" id="query" autocomplete="off" placeholder="Search by title, topic, or keyword…" aria-label="Search posts" autofocus></label>
+ <div class="results" aria-live="polite"></div>
+</dialog>
+<dialog id="auth" aria-labelledby="auth-heading">
+ <button class="round close" aria-label="Close" data-close>{{template "icon" "x"}}</button>
+ <img src="/static/sprig.svg" width="44" height="44" alt="">
+ <h2 id="auth-heading">Welcome back</h2>
+ <p class="auth-caption">Sign in to access your saved posts.</p>
+ <button class="btn outline" id="google" {{if not .Site.AuthURL}}disabled aria-describedby="google-hint"{{end}}>{{template "icon" "google-logo"}}Continue with Google</button>
+ {{if not .Site.AuthURL}}<small id="google-hint">Google sign-in needs a Neon connection.</small>{{end}}
+ <div class="or">or</div>
+ <form id="email-form" method="post">
+  <label>Email<input name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254"></label>
+  <label id="otp-row" hidden>Email code<input name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter your code" maxlength="12" disabled></label>
+  <label id="password-row"><span>Password</span><span class="password"><input name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"><button type="button" aria-label="Show password" class="round" id="reveal">{{template "icon" "eye"}}</button></span></label>
+  <button type="button" id="forgot" hidden>Forgot password?</button>
+  <p class="status" role="alert" hidden></p>
+  <button class="btn" type="submit">Sign in</button>
+ </form>
+ <p class="swap"><span>New here?</span> <button id="switch-auth">Sign up</button></p>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-heading">
+ <h2 id="confirm-heading"></h2><p></p>
+ <form method="dialog"><button class="btn outline" value="cancel">Cancel</button><button class="btn danger" value="ok"></button></form>
+</dialog>
+{{end}}

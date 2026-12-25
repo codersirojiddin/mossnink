@@ -1,0 +1,81 @@
+{{define "icon"}}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{.}}"></use></svg>{{end}}
+{{define "brand"}}<a href="/" class="brand"><img src="/static/sprig.svg" alt="" width="39" height="39"><span>{{.Site.Title}}</span></a>{{end}}
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en" data-auth="{{.Site.AuthURL}}" data-page="{{.Kind}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{if .Title}}{{.Title}} · {{end}}{{.Site.Title}}</title>
+  <meta name="description" content="{{.Description}}">
+  <meta property="og:title" content="{{if .Title}}{{.Title}}{{else}}{{.Site.Title}}{{end}}">
+  <meta property="og:description" content="{{.Description}}">
+  {{if or (eq .Kind "studio") (eq .Kind "saved")}}<meta name="robots" content="noindex">{{end}}
+  <link rel="icon" href="/static/sprig.svg">
+  <link rel="preload" as="font" href="/static/fonts/fraunces-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="/static/fonts/dm-sans-normal.woff2" type="font/woff2" crossorigin>
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/site.css">
+  {{if eq .Kind "studio"}}<link rel="stylesheet" href="/static/dashboard.css">{{end}}
+  <script type="module" src="/static/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+ <div class="wrap mast-inner">
+  {{template "brand" .}}
+  <nav id="navigation" aria-label="Main navigation">
+   <a href="/" {{if eq .Kind "home"}}aria-current="page"{{end}}>Home</a>
+   <a href="/archive" {{if eq .Kind "archive"}}aria-current="page"{{end}}>Archive</a>
+   <a href="/about" {{if eq .Kind "about"}}aria-current="page"{{end}}>About</a>
+  </nav>
+  <div class="actions">
+   <button class="round" id="search-btn" aria-label="Search posts" title="Search posts (/)">{{template "icon" "magnifying-glass"}}</button>
+   <button class="round" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">{{template "icon" "moon-stars"}}{{template "icon" "sun"}}</button>
+   <span class="separator"></span>
+   <button class="btn signin" data-login>Sign in</button>
+   <div class="account pop" hidden>
+    <button class="avatar" aria-label="Account options" aria-expanded="false"></button>
+    <div class="dropdown account-menu" hidden>
+     <span id="account-email"></span>
+     <a href="/studio" class="owner" hidden>{{template "icon" "squares-four"}}Dashboard</a>
+     <a href="/saved">{{template "icon" "bookmarks"}}Saved posts</a>
+     <button id="logout">{{template "icon" "sign-out"}}Sign out</button>
+    </div>
+   </div>
+   <button id="menu" class="round" aria-controls="navigation" aria-label="Menu" aria-expanded="false">{{template "icon" "list"}}</button>
+  </div>
+ </div>
+</header>
+<main id="main">
+ {{if eq .Kind "home"}}
+ <section class="hero">
+  <div class="landscape"><img src="/static/art/hero.webp" fetchpriority="high" width="2120" height="742" alt=""><div id="pollen"></div></div>
+  <div class="wrap hero-inner">
+    <div class="intro">
+     <h1>Hi, I’m <em>{{.Site.Author}}.</em><svg aria-hidden="true" class="rays" viewBox="0 0 50 48" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 23Q8 16 9 6M18 30Q25 20 35 12M25 41Q34 38 44 37"/></svg></h1>
+     <p>{{.Site.Intro}}</p>
+     <a class="text-link" href="/about">More about me {{template "icon" "arrow-right"}}</a>
+    </div>
+  </div>
+ </section>
+ {{end}}
+ {{if or (eq .Kind "home") (eq .Kind "saved") (eq .Kind "archive")}}{{template "collection" .}}{{end}}
+ {{if eq .Kind "article"}}{{template "article" .}}{{end}}
+ {{if eq .Kind "studio"}}{{template "studio" .}}{{end}}
+ {{if eq .Kind "about"}}
+ <section class="about narrow rise">
+   <img src="/static/art/hero.webp" class="about-pic" alt="A little cottage on a hill above the lake">
+   <h1>Hi, I’m <em>{{.Site.Author}}.</em></h1>
+   <div class="prose">{{.Body}}</div>
+   <a class="text-link" href="/archive">Browse the archive {{template "icon" "arrow-right"}}</a>
+ </section>
+ {{end}}
+ {{if eq .Kind "missing"}}<div class="narrow empty"><h1>Post not found</h1><p>This article may have moved or been unpublished.</p><a class="btn" href="/archive">Browse the archive</a></div>{{end}}
+</main>
+<footer class="wrap">
+ <span>© {{.Year}} {{.Site.Title}}</span>
+ <button class="plain" id="top">Back to top {{template "icon" "arrow-up"}}</button>
+</footer>
+{{template "dialogs" .}}
+<div class="toast" role="status" hidden></div>
+</body></html>{{end}}
